@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Doctor — MedSigLIP + LoRA</title><link rel="stylesheet" href="/static/ui3.css"></head>
+<body data-intro="doctor"><div class="plx a"></div><div class="plx b"></div>
+<header><div class="wrap nav"><div class="logo">🧬 MedSigLIP<span>+ LoRA</span></div><div><a href="/">Home</a><a href="/doctor" class="on">Doctor</a><a href="/premium">★ Premium</a></div></div></header>
+<div class="wrap">
+<section class="card" data-reveal data-tilt><h2>Upload Histopathology Slide</h2><p class="sub">JPG/PNG — watermarks/text auto-cropped; analysis uses tissue only.</p>
+<div class="drop" id="drop"><b>Drop or click to upload</b><input type="file" id="file" accept="image/*" hidden></div>
+<img id="preview"><div id="status" class="sub" style="margin-top:8px"></div><button class="btn" id="run" disabled>Analyze Slide</button></section>
+<div id="results" style="display:none">
+<section class="card" data-reveal data-tilt><h2>Prediction & Confidence</h2><span class="badge" id="pred">-</span>
+<div class="sub" style="margin-top:8px">Confidence: <b id="conf">-</b> • Reliability: <b id="reli">-</b></div><div class="meter"><span id="meter"></span></div><div id="bars"></div></section>
+<section class="card" data-reveal><h2>ViT Grad-CAM</h2><p class="sub">Click heatmap to enlarge with critical points.</p>
+<div class="imgs"><figure><img id="orig" onclick="openHeatmap(REP.gradcam_hq,REP.critical_points)"><figcaption>Original</figcaption></figure><figure><img id="cam" onclick="openHeatmap(REP.gradcam_hq,REP.critical_points)"><figcaption>Grad-CAM</figcaption></figure></div>
+<div class="lbar"></div><div class="llegend"><span>Minimal</span><span>Low</span><span>Moderate</span><span>High</span><span>Highest</span></div></section>
+<section class="card" data-reveal><h2>Clinical Report (Free Tier)</h2><div id="report"></div><div class="danger">⚠️ AI-assisted research prototype. NOT a definitive diagnosis.</div><button class="btn ghost" id="pdf">📥 Download PDF</button></section>
+<div class="grid2"><section class="card" data-reveal><h2>Similar Reference Cases</h2><div class="sim" id="sim"></div></section><section class="card" data-reveal><h2>Disease Progression</h2><div id="prog"></div></section></div>
+<div class="grid2"><section class="card" data-reveal><h2>Medical AI Assistant (type + Enter)</h2><select id="lang"><option>Auto</option><option>English</option><option>Telugu</option><option>Hindi</option></select><input type="text" id="q" placeholder="Ask…"><button class="btn" id="ask">Ask</button><div class="chatbox" id="ans" style="margin-top:8px"></div></section><section class="card" data-reveal><h2>Recent Analyses</h2><div id="tl"></div></section></div>
+</div>
+<div class="modal" id="modal"><div class="box"></div></div>
+<footer>Doctor Dashboard • Research use only</footer>
+<script src="/static/fx3.js"></script>
+<script>
+const $=id=>document.getElementById(id); let FILE_=null, REP=null;
+initFX();
+const drop=$('drop'),fin=$('file'),prev=$('preview');
+drop.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')fin.click();});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length){fin.files=e.dataTransfer.files;FILE_=fin.files[0];updatePreview();}});
+fin.onchange=()=>{FILE_=fin.files[0];updatePreview();};
+function updatePreview(){if(FILE_){prev.src=URL.createObjectURL(FILE_);prev.style.display='block';$('run').disabled=false;$('status').textContent='Selected: '+FILE_.name;}}
+$('run').onclick=async()=>{if(!FILE_)return;$('run').disabled=true;$('status').textContent='Analyzing tissue…';
+const fd=new FormData();fd.append('file',FILE_);fd.append('tier','free');
+try{const r=await fetch('/predict',{method:'POST',body:fd});const d=await r.json();REP=d;
+$('results').style.display='block';$('pred').textContent=d.prediction;$('conf').textContent=(d.confidence*100).toFixed(2)+'%';$('reli').textContent=d.reliability.level;$('meter').style.width=(d.confidence*100)+'%';
+$('bars').innerHTML='';for(const k in d.probs)$('bars').innerHTML+='<div class="bar-row"><div class="lbl">'+k+'</div><div class="bar"><span style="width:'+(d.probs[k]*100).toFixed(1)+'%"></span></div><div class="pct">'+(d.probs[k]*100).toFixed(1)+'%</div></div>';
+$('orig').src='data:image/jpeg;base64,'+d.original;$('cam').src='data:image/jpeg;base64,'+d.gradcam;
+const R=d.report;$('report').innerHTML='<div class="rep"><h3>Executive Summary</h3><p>'+R.executive_summary+'</p></div><div class="rep"><h3>Suggested Next Tests</h3><ul>'+R.next_tests.map(t=>'<li>'+t+'</li>').join('')+'</ul></div><div class="rep"><h3>Recommended Specialist</h3><p>'+R.specialist+'</p></div>';
+$('sim').innerHTML='';d.similar.forEach(s=>{$('sim').innerHTML+='<div><img src="data:image/jpeg;base64,'+s.image+'"><b>'+s.label+'</b><div class="confmeter"><span style="width:'+(s.similarity*100).toFixed(0)+'%"></span></div><small>Match '+(s.similarity*100).toFixed(1)+'%</small></div>';});
+$('prog').innerHTML='<div class="step"><div><b>Current</b><small>'+d.progression.current+'</small></div><span class="risk" style="background:#f0fdfa;color:#0f766e">Start</span></div>'+d.progression.stages.map(s=>'<div class="step"><div><b>'+s.name+'</b><small>'+s.desc+'</small></div><span class="risk">'+s.risk+'</span></div>').join('');
+loadTL();$('status').textContent='Done.';
+}catch(e){$('status').textContent='Error: '+e;}$('run').disabled=false;};
+$('pdf').onclick=async()=>{if(!REP)return;const fd=new FormData();fd.append('payload',JSON.stringify(REP));const r=await fetch('/download_report',{method:'POST',body:fd});if(r.ok){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Free_Report_'+REP.prediction+'.pdf';a.click();}else alert('PDF failed');};
+$('ask').onclick=async()=>{const q=$('q').value.trim();if(!q)return;const fd=new FormData();fd.append('question',q);fd.append('prediction',REP?REP.prediction:'');fd.append('confidence',REP?(REP.confidence*100).toFixed(2)+'%':'');fd.append('language',$('lang').value);fd.append('report_context',REP?JSON.stringify(REP.report):'');streamChat(fd,$('ans'));};
+bindEnter('q','ask');
+async function loadTL(){try{const t=await(await fetch('/timeline')).json();$('tl').innerHTML=t.slice(0,6).map(x=>'<div class="tl"><div><b>'+x.prediction+'</b><small>'+new Date(x.timestamp).toLocaleString()+' • '+(x.confidence*100).toFixed(1)+'%</small></div></div>').join('')||"<p class='sub'>No analyses yet.</p>";}catch(e){}}loadTL();
+</script></body></html>

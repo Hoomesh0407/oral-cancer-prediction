@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>★ Premium — MedSigLIP + LoRA</title><link rel="stylesheet" href="/static/ui3.css"></head>
+<body data-intro="premium"><div class="plx a"></div><div class="plx b"></div>
+<header><div class="wrap nav"><div class="logo">🧬 MedSigLIP<span>+ LoRA ★</span></div><div><a href="/">Home</a><a href="/doctor">Doctor</a><a href="/premium" class="on">★ Premium</a></div></div></header>
+<div class="wrap">
+<div class="tabs"><button class="tab on" data-t="home">Home</button><button class="tab" data-t="single">Single</button><button class="tab" data-t="cmp">Compare</button><button class="tab" data-t="ref">Referrals</button><button class="tab" data-t="sav">Saved</button></div>
+<div class="panel on" id="p-home">
+<section class="card" data-reveal data-tilt><h2>★ Premium Active</h2><p class="sub">Your subscription unlocks the full clinical ecosystem.</p>
+<div class="chips"><span class="chip" id="stAn">–</span><span class="chip" id="stRep">–</span><span class="chip" id="stSav">–</span></div></section>
+<div class="grid2">
+<section class="card" data-reveal><h2>🔬 Full 10-Section Reports</h2><p class="sub">Histopathology, severity, treatment, nutrition, lifestyle & follow-up beyond the Free tier.</p></section>
+<section class="card" data-reveal><h2>🖼️ Multi-Image Comparison</h2><p class="sub">Up to 5 slides with per-slide reports, clickable heatmaps, chatbot & saved comparisons.</p></section>
+<section class="card" data-reveal><h2>🤝 Referral Program</h2><p class="sub">Share your code, earn rewards when colleagues subscribe.</p></section>
+<section class="card" data-reveal><h2>🗂️ Saved Patient Records</h2><p class="sub">Every analysis stores original slide, heatmap & complete report with one-tap View Report.</p></section>
+</div>
+</div>
+<div class="panel" id="p-single">
+<section class="card" data-reveal data-tilt><h2>Single Analysis</h2><p class="sub">Watermarks/text auto-cropped — analysis uses tissue only.</p><div class="drop" id="drop"><b>Drop or click</b><input type="file" id="file" accept="image/*" hidden></div><img id="preview"><div id="status" class="sub"></div><button class="btn" id="run" disabled>Analyze</button></section>
+<div id="results" style="display:none">
+<section class="card"><h2>Prediction</h2><span class="badge" id="pred">-</span><div class="sub">Conf: <b id="conf">-</b> • Rel: <b id="reli">-</b></div><div class="meter"><span id="meter"></span></div><div id="bars"></div></section>
+<section class="card"><h2>Advanced Grad-CAM</h2><p class="sub">Click to enlarge with critical points.</p><div class="imgs"><figure><img id="orig" onclick="openHeatmap(REP.gradcam_hq,REP.critical_points)"></figure><figure><img id="cam" onclick="openHeatmap(REP.gradcam_hq,REP.critical_points)"></figure></div><div class="lbar"></div><div class="llegend"><span>Minimal</span><span>Low</span><span>Moderate</span><span>High</span><span>Highest</span></div></section>
+<section class="card"><h2>Full Premium Report</h2><div id="report"></div><div class="btnrow"><button class="btn ghost" id="pdf">📥 PDF</button><button class="btn" id="saveBtn">💾 Save Full Record</button></div></section>
+<div class="grid2"><section class="card"><h2>Similar Cases (tap to compare)</h2><div class="sim" id="sim"></div></section><section class="card"><h2>Progression</h2><div id="prog"></div></section></div>
+<div class="grid2"><section class="card"><h2>Assistant (type + Enter)</h2><select id="lang"><option>Auto</option><option>English</option><option>Telugu</option><option>Hindi</option></select><input type="text" id="q"><button class="btn" id="ask">Ask</button><div class="chatbox" id="ans"></div></section><section class="card"><h2>Recent</h2><div id="tl"></div></section></div>
+</div>
+</div>
+<div class="panel" id="p-cmp">
+<section class="card"><h2>Multi-Image Comparison (max 5 — add one-by-one or all at once)</h2><div class="drop" id="cmpDrop"><b>Add images</b><input type="file" id="cmpFile" accept="image/*" multiple hidden></div><div class="cmp-strip" id="cmpPreviewStrip"></div><div class="sub" id="cmpStatus"></div>
+<div class="btnrow"><button class="btn" id="cmpRun" disabled>Run Comparison</button><button class="btn ghost" id="cmpClear">Clear All</button><button class="btn ghost" id="cmpSave">💾 Save Comparison</button></div><div id="cmpSummary"></div>
+<div style="margin-top:14px;overflow-x:auto"><table><thead><tr><th>Slide</th><th>Grade</th><th>Conf</th><th>Grad-CAM (click)</th><th>Reliability</th><th>Report</th></tr></thead><tbody id="cmpBody"></tbody></table></div></section>
+<section class="card"><h2>Comparison Assistant (answers from the reports)</h2><select id="clang"><option>Auto</option><option>English</option><option>Telugu</option><option>Hindi</option></select><input type="text" id="cq"><button class="btn" id="cask">Ask</button><div class="chatbox" id="cans"></div></section>
+</div>
+<div class="panel" id="p-ref">
+<section class="card"><h2>Your Referral Identity</h2>
+<p class="sub" style="margin-top:6px">Code: <strong style="color:var(--acc)">OSA-DR-2214</strong> • Link: oralsense.ai/r/OSA-DR-2214
+<button class="btn mini ghost" onclick="navigator.clipboard.writeText('oralsense.ai/r/OSA-DR-2214');this.textContent='Copied ✓'">Copy</button></p>
+<p class="sub">Earn ₹2,500 for every colleague who activates a Premium subscription with your code.</p></section>
+<div class="grid2"><div class="card"><h2>Referral Stats</h2><div class="chips"><span class="chip">24 total referrals</span><span class="chip">9 active subscriptions</span><span class="chip" style="color:var(--acc)">₹18,500 earned</span></div></div>
+<div class="card"><h2>How it works</h2><div class="rep"><h3>1. Share</h3><p>Send your code to colleagues.</p></div><div class="rep"><h3>2. Activate</h3><p>They subscribe using your code.</p></div><div class="rep"><h3>3. Earn</h3><p>Rewards are credited instantly.</p></div></div></div>
+<section class="card"><h3>Referral History</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Referral</th><th>Date</th><th>Status</th><th>Earning</th></tr></thead><tbody>
+<tr><td>Dr. K. Mehta</td><td>12 Aug 2026</td><td><span class="badge">Active</span></td><td>₹2,500</td></tr>
+<tr><td>City Dental Clinic</td><td>05 Aug 2026</td><td><span class="badge">Active</span></td><td>₹5,000</td></tr>
+<tr><td>Dr. S. Iyer</td><td>28 Jul 2026</td><td><span class="badge" style="background:#fff7ed;color:#c2410c">Pending</span></td><td>₹0</td></tr>
+<tr><td>Oral Care Centre</td><td>19 Jul 2026</td><td><span class="badge">Active</span></td><td>₹5,000</td></tr>
+<tr><td>Dr. R. Nair</td><td>02 Jul 2026</td><td><span class="badge" style="background:#fef2f2;color:#b91c1c">Expired</span></td><td>₹0</td></tr>
+</tbody></table></div><p class="sub" style="margin-top:10px">Demo data for presentation purposes.</p></section>
+</div>
+<div class="panel" id="p-sav"><section class="card"><h2>Saved Records</h2><p class="sub">All records listed first with thumbnails — tap "View Full Report" to enlarge.</p><div id="savList"></div></section></div>
+</div>
+<div class="modal" id="modal"><div class="box"></div></div>
+<footer>★ Premium • Research use only</footer>
+<script src="/static/fx3.js"></script>
+<script>
+const $=id=>document.getElementById(id); let FILE_=null, REP=null, CF=[], CMP=[];
+initFX();
+fetch('/api/stats').then(r=>r.json()).then(s=>{$('stAn').textContent=s.analyses+' analyses';$('stRep').textContent=s.reports+' reports';$('stSav').textContent=s.saved+' saved';});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));t.classList.add('on');document.getElementById('p-'+t.dataset.t).classList.add('on');if(t.dataset.t==='sav')loadSaved();});
+const drop=$('drop'),fin=$('file'),prev=$('preview');
+drop.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')fin.click();});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length){fin.files=e.dataTransfer.files;FILE_=fin.files[0];updatePreview();}});
+fin.onchange=()=>{FILE_=fin.files[0];updatePreview();};
+function updatePreview(){if(FILE_){prev.src=URL.createObjectURL(FILE_);prev.style.display='block';$('run').disabled=false;$('status').textContent='Selected: '+FILE_.name;}}
+$('run').onclick=async()=>{if(!FILE_)return;$('run').disabled=true;$('status').textContent='Analyzing tissue…';
+const fd=new FormData();fd.append('file',FILE_);fd.append('tier','premium');
+try{const r=await fetch('/predict',{method:'POST',body:fd});const d=await r.json();REP=d;
+$('results').style.display='block';$('pred').textContent=d.prediction;$('conf').textContent=(d.confidence*100).toFixed(2)+'%';$('reli').textContent=d.reliability.level;$('meter').style.width=(d.confidence*100)+'%';
+$('bars').innerHTML='';for(const k in d.probs)$('bars').innerHTML+='<div class="bar-row"><div class="lbl">'+k+'</div><div class="bar"><span style="width:'+(d.probs[k]*100).toFixed(1)+'%"></span></div><div class="pct">'+(d.probs[k]*100).toFixed(1)+'%</div></div>';
+$('orig').src='data:image/jpeg;base64,'+d.original;$('cam').src='data:image/jpeg;base64,'+d.gradcam;
+$('report').innerHTML=reportHTML(d.report);
+$('sim').innerHTML='';d.similar.forEach((s,i)=>{$('sim').innerHTML+='<div data-si="'+i+'"><img src="data:image/jpeg;base64,'+s.image+'"><b>'+s.label+'</b><div class="confmeter"><span style="width:'+(s.similarity*100).toFixed(0)+'%"></span></div><small>Match '+(s.similarity*100).toFixed(1)+'%</small><p class="sum3">Historical '+s.label+' slide retrieved by AI embedding similarity - tap to compare side-by-side with confidence meters.</p></div>';});
+$('sim').querySelectorAll('[data-si]').forEach(el=>el.onclick=()=>openCompare(REP,REP.similar[+el.dataset.si]));
+$('prog').innerHTML='<div class="step"><div><b>Current</b><small>'+d.progression.current+'</small></div><span class="risk" style="background:#f0fdfa;color:#0f766e">Start</span></div>'+d.progression.stages.map(s=>'<div class="step"><div><b>'+s.name+'</b><small>'+s.desc+'</small></div><span class="risk">'+s.risk+'</span></div>').join('');
+loadTL();$('status').textContent='Done.';
+}catch(e){$('status').textContent='Error: '+e;}$('run').disabled=false;};
+$('pdf').onclick=async()=>{if(!REP)return;const fd=new FormData();fd.append('payload',JSON.stringify(REP));const r=await fetch('/download_report',{method:'POST',body:fd});if(r.ok){const b=await r.blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='Premium_Report_'+REP.prediction+'.pdf';a.click();}else alert('PDF failed');};
+$('saveBtn').onclick=async()=>{if(!REP)return;const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(REP)});alert(r.ok?'Saved!':'Failed');loadSaved();};
+function reportCtx(){if(REP&&REP.report)return JSON.stringify(REP.report);if(CMP.length)return CMP.map(c=>c.prediction+': '+JSON.stringify(c.report)).join(' | ');return '';}
+function askChat(qEl,langEl,outEl){const q=$(qEl).value.trim();if(!q)return;const fd=new FormData();fd.append('question',q);fd.append('prediction',REP?REP.prediction:'');fd.append('confidence',REP?(REP.confidence*100).toFixed(2)+'%':'');fd.append('language',$(langEl).value);fd.append('report_context',reportCtx());streamChat(fd,$(outEl));}
+$('ask').onclick=()=>askChat('q','lang','ans');bindEnter('q','ask');
+$('cask').onclick=()=>askChat('cq','clang','cans');bindEnter('cq','cask');
+async function loadTL(){try{const t=await(await fetch('/timeline')).json();$('tl').innerHTML=t.slice(0,6).map(x=>'<div class="tl"><div><b>'+x.prediction+'</b><small>'+new Date(x.timestamp).toLocaleString()+' • '+(x.confidence*100).toFixed(1)+'%</small></div></div>').join('')||"<p class='sub'>No analyses yet.</p>";}catch(e){}}loadTL();
+const cmpDrop=$('cmpDrop'),cmpFile=$('cmpFile');
+cmpDrop.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')cmpFile.click();});
+cmpFile.onchange=()=>{addFiles(Array.from(cmpFile.files));cmpFile.value='';};
+function addFiles(files){for(const f of files){if(CF.length>=5){alert('Maximum 5 images per comparison.');break;}if(!CF.some(x=>x.name===f.name&&x.size===f.size))CF.push(f);}strip();}
+function strip(){$('cmpPreviewStrip').innerHTML=CF.map((f,i)=>'<div><img src="'+URL.createObjectURL(f)+'"><div class="sub">'+f.name+'</div><button class="btn mini ghost" data-rm="'+i+'">✕</button></div>').join('');$('cmpRun').disabled=!CF.length;
+$('cmpPreviewStrip').querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();CF.splice(+b.dataset.rm,1);strip();});}
+$('cmpClear').onclick=()=>{CF=[];strip();};
+function sev(p){return p==='Poor'?3:p==='Moderate'?2:1;}
+$('cmpRun').onclick=async()=>{CMP=[];$('cmpBody').innerHTML='';$('cmpSummary').innerHTML='';
+for(let i=0;i<CF.length;i++){$('cmpStatus').textContent='Analyzing '+(i+1)+'/'+CF.length+'…';
+const fd=new FormData();fd.append('file',CF[i]);fd.append('tier','premium');
+try{const r=await fetch('/predict',{method:'POST',body:fd});if(!r.ok)throw 0;const d=await r.json();CMP.push(d);
+$('cmpBody').innerHTML+='<tr><td><img src="'+CF[i].dataUrl+'"></td><td><b>'+d.prediction+'</b></td><td>'+(d.confidence*100).toFixed(1)+'%</td><td><img data-hm="'+(CMP.length-1)+'" src="data:image/jpeg;base64,'+d.gradcam+'"></td><td>'+d.reliability.level+'</td><td><button class="btn mini" data-rep="'+(CMP.length-1)+'">View Report</button></td></tr>';
+}catch(e){$('cmpBody').innerHTML+='<tr><td colspan="6">⚠️ Could not analyze '+CF[i].name+'</td></tr>';}}
+$('cmpStatus').textContent='Done.';
+$('cmpBody').querySelectorAll('[data-hm]').forEach(el=>el.onclick=()=>{const d=CMP[+el.dataset.hm];openHeatmap(d.gradcam_hq,d.critical_points);});
+$('cmpBody').querySelectorAll('[data-rep]').forEach(el=>el.onclick=()=>openReportModal(CMP[+el.dataset.rep]));
+if(CMP.length){const counts={Well:0,Moderate:0,Poor:0};CMP.forEach(r=>counts[r.prediction]++);
+const worst=CMP.slice().sort((a,b)=>sev(b.prediction)-sev(a.prediction)||b.confidence-a.confidence)[0];
+const avg=CMP.reduce((s,r)=>s+r.confidence,0)/CMP.length;
+$('cmpSummary').innerHTML='<div class="card"><h2>Cross-Image Comparison</h2><div class="sim">'+Object.keys(counts).map(k=>'<div><b>'+k+'</b><small>'+counts[k]+' slide(s)</small></div>').join('')+'</div><div class="rep"><h3>Highest-risk slide</h3><p>'+worst.prediction+' at '+(worst.confidence*100).toFixed(1)+'% - prioritize for review.</p></div><div class="rep"><h3>Average confidence</h3><p>'+(avg*100).toFixed(1)+'% across '+CMP.length+' slides.</p></div></div>';}
+};
+$('cmpSave').onclick=async()=>{if(!CMP.length){alert('Run a comparison first.');return;}
+const payload={summary:'Comparison ('+CMP.length+' slides)',slides:CMP.map(d=>({original:d.original,gradcam:d.gradcam,prediction:d.prediction,confidence:d.confidence,report:d.report}))};
+const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+alert(r.ok?'Comparison saved!':'Save failed');loadSaved();};
+async function loadSaved(){const t=await(await fetch('/api/history')).json();
+$('savList').innerHTML=t.map((x,i)=>{const thumbs=x.slides?x.slides.map(s=>'<img src="data:image/jpeg;base64,'+s.original+'">').join(''):'<img src="data:image/jpeg;base64,'+x.original+'">';
+return '<div class="card"><h2>'+(x.summary||x.prediction)+' <span class="badge">'+((x.confidence||0)*100).toFixed(1)+'%</span> <small class="sub">'+new Date(x.timestamp).toLocaleString()+'</small></h2><div class="sav-thumbs">'+thumbs+'</div><button class="btn ghost" data-vr="'+i+'">📄 View Full Report</button></div>';}).join('')||"<p class='sub'>Nothing saved yet.</p>";
+$('savList').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>openSaved(t[+b.dataset.vr]));}
+function openSaved(x){if(x.slides){let h='<h2>Comparison Report</h2>';x.slides.forEach((s,i)=>{h+='<div class="rep"><h3>Slide '+(i+1)+': '+s.prediction+' ('+((s.confidence||0)*100).toFixed(1)+'%)</h3><div class="imgs"><figure><img src="data:image/jpeg;base64,'+s.original+'"><figcaption>Original</figcaption></figure><figure><img src="data:image/jpeg;base64,'+s.gradcam+'"><figcaption>Grad-CAM</figcaption></figure></div>'+reportHTML(s.report||{})+'</div>';});showModalHTML(h);}
+else showModalHTML('<h2>'+x.prediction+' ('+((x.confidence||0)*100).toFixed(1)+'%)</h2><div class="imgs"><figure><img src="data:image/jpeg;base64,'+x.original+'"><figcaption>Original</figcaption></figure><figure><img src="data:image/jpeg;base64,'+x.gradcam+'"><figcaption>Grad-CAM</figcaption></figure></div>'+reportHTML(x.report||{}));}
+</script></body></html>
